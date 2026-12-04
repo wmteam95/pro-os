@@ -1,0 +1,10 @@
+{
+  "appId": "uz.umaxmudov.odat",
+  "appName": "Pro OS",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#111214" },
+  "plugins": {
+    "SystemBars": { "style": "DARK" },
+    "LocalNotifications": { "iconColor": "#F5B642" }
+  }
+}
