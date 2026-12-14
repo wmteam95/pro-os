@@ -10,6 +10,10 @@ import HabitDetail from './HabitDetail.jsx';
 import HabitForm from './HabitForm.jsx';
 import Plans from './Plans.jsx';
 import Tasks from './Tasks.jsx';
+import Reja from './Reja.jsx';
+import Odatlar from './Odatlar.jsx';
+import Kitoblar from './Kitoblar.jsx';
+import { autoBackup } from './backup.js';
 import Review from './Review.jsx';
 import WeekReport from './WeekReport.jsx';
 import Settings from './Settings.jsx';
@@ -18,7 +22,8 @@ import { BookDetail, BookFinish } from './Books.jsx';
 import { checkUpdate } from './update.js';
 import './style.css';
 
-const TABS = [['today', 'Bugun', Icon.check], ['tasks', 'Vazifalar', Icon.list], ['plans', 'Reja', Icon.cal], ['money', 'Pul', Icon.wallet]];
+const TABS = [['today', 'Bugun', Icon.sun], ['reja', 'Reja', Icon.list], ['odatlar', 'Odatlar', Icon.trophy], ['kitoblar', 'Kitoblar', Icon.book], ['money', 'Pul', Icon.wallet]];
+const ZOOM = { s: 0.9, m: 1, l: 1.12 };
 let navRef = null;
 
 function App() {
@@ -43,9 +48,16 @@ function App() {
   }, []);
 
   useEffect(() => { rescheduleSoon(s); }, [s.habits, s.settings, s.payments]);
+  useEffect(() => {
+    const el = document.documentElement;
+    el.className = 't-' + (s.settings.theme || 'dark');
+    el.style.zoom = ZOOM[s.settings.textSize] || 1;
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = getComputedStyle(el).getPropertyValue('--bg').trim();
+  }, [s.settings.theme, s.settings.textSize]);
 
   const props = { go, back, home, id: cur.id };
-  const screens = { today: Today, tasks: Tasks, review: Review, week: WeekReport, plans: Plans, settings: Settings, money: Money, habit: HabitDetail, edit: HabitForm, book: BookDetail, bookdone: BookFinish };
+  const screens = { today: Today, reja: Reja, odatlar: Odatlar, kitoblar: Kitoblar, tasks: Tasks, review: Review, week: WeekReport, plans: Plans, settings: Settings, money: Money, habit: HabitDetail, edit: HabitForm, book: BookDetail, bookdone: BookFinish };
   const Screen = screens[cur.name] || Today;
   const tabbed = TABS.some((t) => t[0] === cur.name);
 
@@ -66,6 +78,7 @@ function App() {
   await loadState();
   rollTasks();
   setTimeout(() => checkUpdate(), 3000);
+  setTimeout(() => autoBackup(), 6000);
   render(<App />, document.getElementById('app'));
   if (Capacitor.isNativePlatform()) {
     CapApp.addListener('backButton', () => {

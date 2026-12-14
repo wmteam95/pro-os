@@ -22,6 +22,18 @@ export const Icon = {
   wallet: (p) => <S {...p}><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></S>,
   list: (p) => <S {...p}><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></S>,
   copy: (p) => <S {...p}><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></S>,
+  sun: (p) => <S {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></S>,
+  trophy: (p) => <S {...p}><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></S>,
+  book: (p) => <S {...p}><path d="M12 6.5v13.5M12 6.5A4.5 4.5 0 0 0 8 4H3v14h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5V4h-5a4.5 4.5 0 0 0-4 2.5z" /></S>,
+  medal: (p) => <S {...p}><circle cx="12" cy="15" r="6" /><path d="M8.2 10.3L5 3h4l3 5 3-5h4l-3.2 7.3" /></S>,
+  palette: (p) => <S {...p}><circle cx="13.5" cy="6.5" r="1" /><circle cx="17.5" cy="10.5" r="1" /><circle cx="8.5" cy="7.5" r="1" /><circle cx="6.5" cy="12.5" r="1" /><path d="M12 2a10 10 0 0 0 0 20c1 0 2-.8 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 12c0-5.5-4.5-10-10-10z" /></S>,
+  archive: (p) => <S {...p}><rect x="2" y="3" width="20" height="5" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4" /></S>,
+  card: (p) => <S {...p}><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></S>,
+  save: (p) => <S {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></S>,
+  refresh: (p) => <S {...p}><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" /></S>,
+  grid: (p) => <S {...p}><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></S>,
+  info: (p) => <S {...p}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></S>,
+  file: (p) => <S {...p}><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5" /></S>,
 };
 
 export function Header({ title, onBack, right }) {
@@ -96,4 +108,15 @@ export function LIcon({ name, size = 20, color = 'currentColor' }) {
 export function CatBadge({ cat, size = 34, icon = 18 }) {
   const c = cat?.color || '#8C8D95';
   return <span class="catbadge" style={{ width: size + 'px', height: size + 'px', background: c + '22', color: c }}><LIcon name={cat?.icon || 'tag'} size={icon} /></span>;
+}
+
+// Sana maydoni: kun.oy.yil ko'rinishida, bosilganda tizim kalendari ochiladi
+export function DateInput({ value, onChange, min, style, label }) {
+  const txt = value ? value.split('-').reverse().join('.') : 'Sanani tanlang';
+  return (
+    <span class="dateinp" style={style}>
+      <span class="inp" aria-hidden="true">{txt}</span>
+      <input type="date" value={value || ''} min={min} aria-label={label || 'Sana'} onInput={(e) => onChange(e.currentTarget.value)} />
+    </span>
+  );
 }

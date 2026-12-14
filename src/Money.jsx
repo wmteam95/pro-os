@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
-import { useStore, update, uid, today, dkey, parse, addDays, fmtShort, MON, MONC, WDL, wday, COLORS, isoWeek, guessIcon } from './store.js';
+import { useStore, update, uid, today, dkey, parse, addDays, fmtShort, fmtD, fmtK, MON, MONC, WDL, wday, COLORS, isoWeek, guessIcon } from './store.js';
 import { fmt, toUZS, daysLeft, markPaid, undoPaid, periodRange, shiftAnchor, sumRange, monthDue } from './money.js';
-import { Header, Icon, Seg, Sheet, ColorPick, toast, LIcon, CatBadge } from './ui.jsx';
+import { Header, Icon, Seg, Sheet, ColorPick, toast, LIcon, CatBadge, DateInput } from './ui.jsx';
+import { saveAndShare } from './files.js';
 import { ICON_NAMES } from './icons.js';
 
 let lastTab = 'exp';
@@ -20,8 +21,18 @@ export default function Money() {
 }
 
 // ================= XARAJATLAR =================
+// Excel uchun CSV: rus/o'zbek Excel'da ';' ajratgich, UTF-8 BOM bilan
+async function exportCSV(list, catOf, kind, a, b) {
+  const rows = [...list].sort((x, y) => (x.date < y.date ? -1 : 1));
+  const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = ['Sana;Hafta kuni;Kategoriya;Summa (so‘m);Izoh'];
+  for (const e of rows) { const d = parse(e.date); lines.push([fmtK(e.date), WDL[wday(d)], q(catOf(e.catId).name), e.amount, q(e.note)].join(';')); }
+  lines.push(`;;Jami;${rows.reduce((x, e) => x + e.amount, 0)};`);
+  const name = `xarajatlar-${fmtD(a)}${kind === 'day' ? '' : '-' + fmtD(b)}.csv`;
+  try { await saveAndShare(name, '\uFEFF' + lines.join('\r\n'), 'text/csv', 'Excel faylni saqlash'); } catch (e) { toast('Eksport bekor qilindi'); }
+}
 function periodLabel(kind, a, b) {
-  if (kind === 'day') return dkey(a) === dkey(today()) ? 'Bugun' : `${WDL[wday(a)]}, ${a.getDate()}-${MON[a.getMonth()]}`;
+  if (kind === 'day') return dkey(a) === dkey(today()) ? 'Bugun' : `${WDL[wday(a)]}, ${fmtD(a)}`;
   if (kind === 'week') return `${isoWeek(a).w}-hafta · ${fmtShort(a)} – ${fmtShort(b)}`;
   return `${MONC[a.getMonth()]} ${a.getFullYear()}`;
 }
@@ -58,7 +69,7 @@ function Expenses() {
         {diff !== null && <span class="sm" style={{ color: diff > 0 ? '#F4A08A' : '#A8D8A0' }}>oldingi davrdan {Math.abs(diff)}% {diff > 0 ? 'ko‘p' : 'kam'}</span>}
         {kind === 'month' && limit > 0 && <span class="sm muted">oylik limit: {fmt(limit)} · {Math.round((total / limit) * 100)}%</span>}
       </div>
-      {kind === 'month' && limit > 0 && <div class="bar" style="margin:-6px 0 14px"><i style={{ width: Math.min(100, (total / limit) * 100) + '%', background: total > limit ? '#F28B8B' : '#F5B642' }} /></div>}
+      {kind === 'month' && limit > 0 && <div class="bar" style="margin:-6px 0 14px"><i style={{ width: Math.min(100, (total / limit) * 100) + '%', background: total > limit ? '#F28B8B' : 'var(--ac)' }} /></div>}
 
       {rows.length > 0 && (
         <div class="card">
@@ -84,14 +95,14 @@ function Expenses() {
         </div>
       )}
 
-      <b style="display:block;margin:18px 2px 6px">Yozuvlar</b>
+      <div class="row sb" style="align-items:center;margin:18px 2px 6px"><b>Yozuvlar</b>{list.length > 0 && <button class="link row" style="gap:6px;align-items:center" onClick={() => exportCSV(list, catOf, kind, a, b)}><Icon.file size={16} /> Excel’ga</button>}</div>
       {days.length === 0 && <div class="empty">Bu davrda xarajat yozilmagan.</div>}
       {days.map((d) => {
         const de = list.filter((e) => e.date === d);
         const dt = parse(d);
         return (
           <div style="margin-bottom:10px">
-            <div class="row sb xs muted" style="padding:6px 2px"><span>{WDL[wday(dt)]}, {dt.getDate()}-{MON[dt.getMonth()]}</span><span>{fmt(de.reduce((x, e) => x + e.amount, 0))}</span></div>
+            <div class="row sb xs muted" style="padding:6px 2px"><span>{WDL[wday(dt)]}, {fmtD(dt)}</span><span>{fmt(de.reduce((x, e) => x + e.amount, 0))}</span></div>
             <div class="list">
               {de.map((e) => { const c = catOf(e.catId); return (
                 <button class="li" onClick={() => setEdit({ e })}>
@@ -142,7 +153,7 @@ function ExpenseForm({ init, onClose }) {
       </div>
       <div class="row" style="gap:8px">
         <input class="inp grow" value={note} placeholder="Izoh (ixtiyoriy)" onInput={(ev) => setNote(ev.currentTarget.value)} aria-label="Izoh" />
-        <input class="inp" type="date" value={date} onInput={(ev) => setDate(ev.currentTarget.value || dkey(today()))} style="width:150px" aria-label="Sana" />
+        <DateInput value={date} onChange={(v) => setDate(v || dkey(today()))} style="width:150px" label="Sana" />
       </div>
       <div class="keypad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'].map((k) => <button onClick={() => key(k)}>{k}</button>)}
@@ -190,12 +201,12 @@ function CatManager() {
       </div>
       <p class="xs muted">Ikonka yoki rangni o‘zgartirish uchun kategoriya ikonkasini bosing.</p>
       {s.cats.map((c, i) => (
-        <div class="col" style="gap:10px;padding:8px 0;border-top:1px solid #2C2D33">
+        <div class="col" style="gap:10px;padding:8px 0;border-top:1px solid var(--line)">
           <div class="row" style="gap:8px;align-items:center">
             <button aria-label="Ikonka va rang" onClick={() => setSel(sel === c.id ? null : c.id)} style="border-radius:12px"><CatBadge cat={c} size={44} icon={22} /></button>
             <input class="inp grow" style="height:44px" value={c.name} onChange={(e) => patch(c.id, 'name', e.currentTarget.value.trim() || c.name)} aria-label="Kategoriya nomi" />
             <button class="ibtn" aria-label="Yuqoriga" onClick={() => move(i, -1)}>↑</button>
-            <button class="ibtn" aria-label="O‘chirish" onClick={() => del(c)} style="color:#6E6F77"><Icon.trash size={18} /></button>
+            <button class="ibtn" aria-label="O‘chirish" onClick={() => del(c)} style="color:var(--mu2)"><Icon.trash size={18} /></button>
           </div>
           {sel === c.id && (<>
             <ColorPick colors={COLORS} value={c.color} onChange={(v) => patch(c.id, 'color', v)} />
@@ -227,6 +238,7 @@ function Payments() {
   ];
   const off = s.payments.filter((p) => !p.active);
   const pcat = (p) => p.catId && s.cats.find((c) => c.id === p.catId);
+  const payEarly = (p) => { if (confirm(`“${p.name}” oldindan to‘landi deb belgilansinmi?\nSumma xarajatlarga yoziladi, keyingi sana ${p.period === 'month' ? 'bir oyga' : 'bir yilga'} suriladi.`)) pay(p); };
   const pay = (p) => { markPaid(p.id); toast(`${p.name} — to‘landi, keyingi sana surildi`); };
 
   return (
@@ -239,15 +251,15 @@ function Payments() {
           <span class="chip4">Majburiy: {fmt(md.req)}</span>
           <span class="chip4">Ixtiyoriy: {fmt(md.opt)}</span>
         </div>
-        <div class="row sb" style="align-items:center;border-top:1px solid #26272C;margin-top:12px;padding-top:10px">
+        <div class="row sb" style="align-items:center;border-top:1px solid var(--c2);margin-top:12px;padding-top:10px">
           <span class="sm muted">Dollar kursi (qo‘lda)</span>
-          <button class="mini" style="color:#ECECEE" onClick={() => setRate(true)}>1 $ = {R.toLocaleString('ru-RU', { minimumFractionDigits: 2 })}</button>
+          <button class="mini" style="color:var(--tx)" onClick={() => setRate(true)}>1 $ = {R.toLocaleString('ru-RU', { minimumFractionDigits: 2 })}</button>
         </div>
       </div>
 
       <div class="row sb" style="align-items:center;margin-bottom:10px">
         <div class="chips">
-          {[['all', 'Hammasi'], ['req', 'Majburiy'], ['month', 'Oylik'], ['year', 'Yillik']].map(([v, l]) => <button class={'chip3' + (filter === v ? ' on' : '')} style="--c:#F5B642" onClick={() => setFilter(v)}>{l}</button>)}
+          {[['all', 'Hammasi'], ['req', 'Majburiy'], ['month', 'Oylik'], ['year', 'Yillik']].map(([v, l]) => <button class={'chip3' + (filter === v ? ' on' : '')} style="--c:var(--ac)" onClick={() => setFilter(v)}>{l}</button>)}
         </div>
         <button class="ibtn acc" aria-label="To‘lov qo‘shish" onClick={() => setEdit({})}><Icon.plus /></button>
       </div>
@@ -261,12 +273,12 @@ function Payments() {
             return (
               <div class="card" style="padding:12px">
                 <button class="row left" style="gap:12px;align-items:center;width:100%" onClick={() => setEdit({ p })}>
-                  <span class="daysbox" style={{ background: d < 0 ? '#4A2A2E' : soon ? '#3A2A12' : '#26272C', color: d < 0 ? '#F4B4BC' : soon ? '#F5B642' : '#A1A2AA' }}><b>{Math.abs(d)}</b><span>{d < 0 ? 'kech' : 'kun'}</span></span>
+                  <span class="daysbox" style={{ background: d < 0 ? 'var(--badbg)' : soon ? 'var(--acbg)' : 'var(--c2)', color: d < 0 ? '#F4B4BC' : soon ? 'var(--ac)' : 'var(--mu)' }}><b>{Math.abs(d)}</b><span>{d < 0 ? 'kech' : 'kun'}</span></span>
                   <span class="grow col left" style="gap:4px;min-width:0">
                     <span class="row" style="gap:6px;align-items:baseline;min-width:0">
                       <span class="ell" style="font-weight:500">{p.name}</span>
                       <span class="muted">|</span>
-                      <span class="sm muted" style="white-space:nowrap">{p.nextDate.split('-').reverse().join('.')}</span>
+                      <span class="sm muted" style="white-space:nowrap">{fmtK(p.nextDate)}</span>
                     </span>
                     <span class="row" style="gap:6px;align-items:center">
                       {pcat(p) && <span style={{ color: pcat(p).color, display: 'flex' }}><LIcon name={pcat(p).icon} size={14} /></span>}
@@ -275,6 +287,7 @@ function Payments() {
                       {p.card && <span class="cardchip">{p.card}</span>}
                     </span>
                   </span>
+                  {!soon && <span class="paylater" role="button" tabIndex={0} aria-label="Oldindan to‘landi" onClick={(e) => { e.stopPropagation(); payEarly(p); }}>To‘landi</span>}
                 </button>
                 {soon && <button class="btn2" style="height:42px" onClick={() => pay(p)}><Icon.check size={18} /> To‘landi deb belgilash</button>}
               </div>
@@ -344,7 +357,7 @@ function PaymentForm({ p, onClose }) {
       <label class="fl">Nomi<input class="inp" value={f.name} placeholder="Masalan: Uy interneti" onInput={(e) => set('name', e.currentTarget.value)} /></label>
       <div class="fl">Xarajat kategoriyasi
         <div class="chips wrap" style="margin-top:6px">
-          <button class={'chip3' + (!f.catId ? ' on' : '')} style="--c:#8C8D95" onClick={() => set('catId', '')}>To‘lovlar</button>
+          <button class={'chip3' + (!f.catId ? ' on' : '')} style="--c:var(--mu3)" onClick={() => set('catId', '')}>To‘lovlar</button>
           {s.cats.filter((c) => c.name !== 'To‘lovlar').map((c) => <button class={'chip3 ichip' + (f.catId === c.id ? ' on' : '')} style={{ '--c': c.color }} onClick={() => set('catId', c.id)}><LIcon name={c.icon} size={15} />{c.name}</button>)}
         </div>
         <span class="xs muted" style="margin-top:4px">“To‘landi” bosilganda summa shu kategoriyaga yoziladi.</span>
@@ -355,10 +368,10 @@ function PaymentForm({ p, onClose }) {
         <label class="fl grow">Summa<input class="inp" inputmode="decimal" value={f.amount} onInput={(e) => set('amount', e.currentTarget.value)} /></label>
         <div class="fl" style="width:130px">Valyuta<Seg items={[['UZS', 'so‘m'], ['USD', '$']]} value={f.currency} onChange={(v) => set('currency', v)} /></div>
       </div>
-      <label class="fl">Keyingi to‘lov sanasi<input class="inp" type="date" value={f.nextDate} onInput={(e) => set('nextDate', e.currentTarget.value)} /></label>
+      <div class="fl">Keyingi to‘lov sanasi<DateInput value={f.nextDate} onChange={(v) => set('nextDate', v)} label="Keyingi to‘lov sanasi" /></div>
       <div class="fl">Karta
         <div class="chips wrap" style="margin-top:6px">
-          <button class={'chip3' + (!f.card ? ' on' : '')} style="--c:#8C8D95" onClick={() => set('card', '')}>—</button>
+          <button class={'chip3' + (!f.card ? ' on' : '')} style="--c:var(--mu3)" onClick={() => set('card', '')}>—</button>
           {(s.settings.cards || []).map((c) => <button class={'chip3' + (f.card === c ? ' on' : '')} style="--c:#7FB2F0" onClick={() => set('card', c)}>{c}</button>)}
           {f.card && !(s.settings.cards || []).includes(f.card) && <button class="chip3 on" style="--c:#7FB2F0">{f.card}</button>}
         </div>

@@ -8,7 +8,7 @@ let lastPeriod = 'week';
 function label(period, pkey) {
   const days = periodDays(period, pkey);
   if (period === 'week') return [`${isoWeek(days[0]).w}-hafta`, `${fmtShort(days[0])} – ${fmtShort(days[6])}`];
-  return [`${MONC[days[0].getMonth()]} ${days[0].getFullYear()}`, `${days.length} kun`];
+  return [`${MONC[days[0].getMonth()]} ${days[0].getFullYear()}`, `${fmtShort(days[0])} – ${fmtShort(days[days.length - 1])}`];
 }
 
 function GoalForm({ g, period, pkey, onClose }) {
@@ -52,13 +52,13 @@ function GoalForm({ g, period, pkey, onClose }) {
   );
 }
 
-export default function Plans({ back, go }) {
+export default function Plans({ back, go, period: fixed }) {
   const s = useStore();
   const t = today();
   const tk = dkey(t);
-  const [view, setView] = useState(lastPeriod);
+  const [view, setView] = useState(fixed || lastPeriod);
   const setPeriod = (v) => { lastPeriod = v; setView(v); };
-  const period = view === 'books' ? 'week' : view;
+  const period = fixed || (view === 'books' ? 'week' : view);
   const [keys, setKeys] = useState({ week: weekKey(t), month: monthKey(t) });
   const [sheet, setSheet] = useState(null);
   const pkey = keys[period];
@@ -68,7 +68,7 @@ export default function Plans({ back, go }) {
   const inPeriod = days.some((d) => dkey(d) === tk);
   const shift = (dir) => setKeys({ ...keys, [period]: shiftKey(period, pkey, dir) });
   const SEG = [['week', 'Hafta'], ['month', 'Oy'], ['books', 'Kitoblar']];
-  if (view === 'books') return (
+  if (!fixed && view === 'books') return (
     <div class="page">
       <Header onBack={back} title="Rejalar" />
       <Seg items={SEG} value={view} onChange={setPeriod} />
@@ -84,14 +84,15 @@ export default function Plans({ back, go }) {
   };
 
   return (
-    <div class="page">
-      <Header onBack={back} title="Rejalar" right={<button class="ibtn acc" aria-label="Maqsad qo‘shish" onClick={() => setSheet({})}><Icon.plus /></button>} />
-      <Seg items={SEG} value={view} onChange={setPeriod} />
+    <div class={fixed ? '' : 'page'}>
+      {!fixed && <Header onBack={back} title="Rejalar" right={<button class="ibtn acc" aria-label="Maqsad qo‘shish" onClick={() => setSheet({})}><Icon.plus /></button>} />}
+      {!fixed && <Seg items={SEG} value={view} onChange={setPeriod} />}
       <div class="row sb" style="align-items:center;margin:8px 0 12px">
         <button class="ibtn" aria-label="Oldingi" onClick={() => shift(-1)}><Icon.back size={20} /></button>
         <div class="col c"><b>{l1}</b><span class="xs muted">{l2}{inPeriod ? ' · joriy' : ''}</span></div>
         <button class="ibtn" aria-label="Keyingi" onClick={() => shift(1)}><Icon.next size={20} /></button>
       </div>
+      {fixed && <button class="btn2" style="margin:0 0 12px" onClick={() => setSheet({})}><Icon.plus size={18} /> {period === 'week' ? 'Haftalik' : 'Oylik'} maqsad qo‘shish</button>}
 
       {period === 'week' && <button class="card left" style="display:flex;justify-content:space-between;align-items:center" onClick={() => go('week')}><b>Haftalik xulosa</b><span class="muted sm">habitlar, vazifalar, xarajat ›</span></button>}
 
@@ -129,7 +130,7 @@ export default function Plans({ back, go }) {
         );
       })}
 
-      <div class="row xs muted" style="gap:12px;flex-wrap:wrap;margin:4px 0 16px"><span><i class="lg" style="background:#F5B642" />bajarildi</span><span><i class="lg" style="background:#5A2E33" />buzildi</span><span><i class="lg" style="background:#24372A" />toza kun</span><span><i class="lg pl" />rejalangan</span></div>
+      <div class="row xs muted" style="gap:12px;flex-wrap:wrap;margin:4px 0 16px"><span><i class="lg" style="background:var(--ac)" />bajarildi</span><span><i class="lg" style="background:var(--badbg)" />buzildi</span><span><i class="lg" style="background:var(--goodbg)" />toza kun</span><span><i class="lg pl" />rejalangan</span></div>
 
       {goals.length > 0 && (
         <div class="card">

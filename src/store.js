@@ -22,8 +22,11 @@ export const WD = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
 export const WDL = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'];
 export const MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 export const MONC = MON.map((m) => m[0].toUpperCase() + m.slice(1));
-export const fmtDay = (d) => `${WDL[wday(d)]}, ${d.getDate()}-${MON[d.getMonth()]}`;
-export const fmtShort = (d) => `${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}`;
+// Sana formati hamma joyda: kun.oy.yil
+export const fmtD = (d) => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+export const fmtK = (k) => (k ? k.split('-').reverse().join('.') : '');
+export const fmtDay = (d) => `${WDL[wday(d)]}, ${fmtD(d)}`;
+export const fmtShort = fmtD;
 
 export const COLORS = ['#F2D36B', '#F4A08A', '#A8D8A0', '#6CB8F5', '#F28BA8', '#A9A6F2', '#E4E4E7', '#7CC4FA'];
 export const PRI = {
@@ -46,7 +49,7 @@ function seed() {
     cats: [],
     expenses: [],
     payments: [],
-    settings: { eveningTime: '21:00', eveningOn: true, weeklyOn: true, yearGoal: 24, cards: [], ui: { t: true, b: false, g: false, hA: true, hB: true, hC: true, done: {} }, usdRate: 12063.54, monthLimit: 0, payRemindTime: '10:00' },
+    settings: { eveningTime: '21:00', eveningOn: true, weeklyOn: true, yearGoal: 24, cards: [], ui: { t: true, b: false, g: false, hA: true, hB: true, hC: true, done: {} }, usdRate: 12063.54, monthLimit: 0, payRemindTime: '10:00', theme: 'dark', textSize: 'm', autoBackup: true, lastBackup: '' },
   };
 }
 
@@ -378,4 +381,29 @@ const STARTER = [
 export function addStarterHabits() {
   const t = dkey(today());
   update((s) => { for (const [name, priority, color] of STARTER) s.habits.push({ id: uid(), name, criteria: '', priority, color, days: ALL_DAYS.slice(), reminder: null, archived: false, createdAt: t }); });
+}
+
+// ---------- odat darajalari (uzluksiz, muzlatishsiz) ----------
+export const TIERS = [
+  { d: 21, name: 'Barqaror', color: '#7FB2F0' },
+  { d: 33, name: 'Mustahkam', color: '#A8D8A0' },
+  { d: 66, name: 'O‘zlashtirildi', color: '#F5B642' },
+];
+// Muzlatishsiz ketma-ketlik: joriy, eng uzun, har bir daraja qachon olingani
+export function pureStreak(s, h, t = today()) {
+  const start = minDate(s, h);
+  const tk = dkey(t);
+  let run = 0, best = 0;
+  const reached = {};
+  for (let d = new Date(start); d <= t; d = addDays(d, 1)) {
+    if (!isSched(h, d)) continue;
+    if (isDone(s, h, d)) {
+      run++;
+      if (run > best) best = run;
+      for (const x of TIERS) if (run === x.d && !reached[x.d]) reached[x.d] = dkey(d);
+    } else if (dkey(d) !== tk) run = 0;
+  }
+  const tier = [...TIERS].reverse().find((x) => best >= x.d) || null;
+  const next = TIERS.find((x) => run < x.d) || null;
+  return { cur: run, best, tier, next, reached };
 }

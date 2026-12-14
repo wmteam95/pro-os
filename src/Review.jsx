@@ -33,11 +33,11 @@ export default function Review({ back }) {
       {left.map((x) => (
         <div class="card" style="padding:12px 14px">
           <div class="row sb" style="align-items:center;gap:8px">
-            <span class="grow">{x.text}{(x.moves || []).length > 0 && <span class="xs" style={{ color: x.moves.length >= 2 ? '#F4A08A' : '#8C8D95' }}> ↻{x.moves.length}</span>}</span>
+            <span class="grow">{x.text}{(x.moves || []).length > 0 && <span class="xs" style={{ color: x.moves.length >= 2 ? '#F4A08A' : 'var(--mu3)' }}> ↻{x.moves.length}</span>}</span>
           </div>
           <div class="row" style="gap:6px;margin-top:10px">
             <button class="mini grow" onClick={() => move(x.id, mk)}>Ertaga</button>
-            <button class="mini grow" style="color:#C9CAD0" onClick={() => move(x.id, null)}>Sanasiz</button>
+            <button class="mini grow" style="color:var(--tx2)" onClick={() => move(x.id, null)}>Sanasiz</button>
             <button class="mini grow" style="color:#F28B8B" onClick={() => deleteTask(x.id)}>O‘chirish</button>
           </div>
         </div>

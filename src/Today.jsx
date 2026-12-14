@@ -9,7 +9,7 @@ function Cell({ h, d, s, fz }) {
   const isToday = dkey(d) === dkey(today());
   return (
     <button class="cell" aria-label={`${h.name}, ${dkey(d)}`} style={{ color: h.color }} onClick={() => setCell(h, d, v === 'd' ? null : 'd')}>
-      {v === 'd' ? <Icon.check size={22} /> : v === 'f' ? <Icon.snow size={18} /> : isToday ? <span class="ring" /> : dkey(d) < h.createdAt ? <span class="dot" /> : <Icon.x size={15} stroke="#55565E" />}
+      {v === 'd' ? <Icon.check size={22} /> : v === 'f' ? <Icon.snow size={18} /> : isToday ? <span class="ring" /> : dkey(d) < h.createdAt ? <span class="dot" /> : <span style="color:var(--bd);display:flex"><Icon.x size={15} /></span>}
     </button>
   );
 }
@@ -72,7 +72,7 @@ export default function Today({ go }) {
         <button class="card left upd" onClick={downloadUpdate}><span class="grow col"><b>{up.latest} tayyor</b><span class="xs muted">Yuklab olib, o‘rnating — ma’lumotlar saqlanadi</span></span><span class="acc sm">Yuklab olish ›</span></button>
       )}
 
-      <Acc id="t" ui={ui} title="Asosiy ishlar" meta={all.length ? `${doneN}/${all.length}` : '—'} onMore={() => go('tasks')} more={all.length ? 'Hammasi ›' : 'Vazifa qo‘shish ›'}>
+      <Acc id="t" ui={ui} title="Asosiy ishlar" meta={all.length ? `${doneN}/${all.length}` : '—'} onMore={() => go('reja')} more={all.length ? 'Hammasi ›' : 'Vazifa qo‘shish ›'}>
         {all.length === 0 && <div class="muted sm" style="padding:6px 0">Bugunga vazifa yo‘q.</div>}
         {all.length > 0 && open.length === 0 && <div class="sm" style="padding:6px 0;color:#7ED6A0">Hammasi bajarildi ✓</div>}
         {top.map((x) => (
@@ -96,7 +96,7 @@ export default function Today({ go }) {
       )}
 
       {goals.length > 0 && (
-        <Acc id="g" ui={ui} title="Hafta maqsadlari" meta={`${goalsOk}/${goals.length}`} onMore={() => go('plans')} more="Rejalar ›">
+        <Acc id="g" ui={ui} title="Hafta maqsadlari" meta={`${goalsOk}/${goals.length}`} onMore={() => go('reja')} more="Rejalar ›">
           <div class="chips goalrow">
             {goals.map((g, i) => <span class="chip"><b style={{ color: g.color }}>{gp[i].label}</b><span class="xs muted">{g.name}</span></span>)}
           </div>

@@ -40,7 +40,7 @@ export default function WeekReport({ back, go }) {
   const plan = () => {
     const r = copyGoalsToNext('week', wk);
     toast(r.n ? `${r.n} ta maqsad keyingi haftaga nusxalandi` : 'Keyingi haftada maqsadlar bor');
-    go('plans');
+    go('reja');
   };
   const isCur = dkey(weekStart(t)) === a;
 
@@ -68,9 +68,9 @@ export default function WeekReport({ back, go }) {
       <div class="card">
         <b>Vazifalar</b>
         <div class="g3" style="margin:10px 0 0">
-          <div class="tile" style="background:#26272C"><span class="xs muted">Bajarildi</span><b>{tDone}</b></div>
-          <div class="tile" style="background:#26272C"><span class="xs muted">Ko‘chirildi</span><b style={{ color: tMoved > tDone ? '#F4A08A' : null }}>{tMoved}</b></div>
-          <div class="tile" style="background:#26272C"><span class="xs muted">Maqsadlar</span><b>{gOk}/{goals.length}</b></div>
+          <div class="tile" style="background:var(--c2)"><span class="xs muted">Bajarildi</span><b>{tDone}</b></div>
+          <div class="tile" style="background:var(--c2)"><span class="xs muted">Ko‘chirildi</span><b style={{ color: tMoved > tDone ? '#F4A08A' : null }}>{tMoved}</b></div>
+          <div class="tile" style="background:var(--c2)"><span class="xs muted">Maqsadlar</span><b>{gOk}/{goals.length}</b></div>
         </div>
         {stuck.length > 0 && <p class="sm" style="margin-top:10px;color:#F4A08A">3+ marta ko‘chirilgan: {stuck.map((x) => x.text).join(', ')}. Bo‘ling yoki o‘chiring.</p>}
       </div>

@@ -23,20 +23,19 @@ Talab: Android 8.0 va undan yuqori.
 
 | Bo‘lim | Nima qiladi |
 |---|---|
-| **Odatlar** | Faqat galochka: qildim / qilmadim. Streak, 3 darajali ustuvorlik (Muhim / O‘rta / Past), oyiga 1 marta avtomatik “muzlatish” — bitta o‘tkazib yuborilgan kun streakni uzmaydi. |
-| **Bugun ekrani** | 4 ta ko‘rsatkich, yig‘iladigan bo‘limlar. Guruhdagi barcha odatlar bajarilsa, guruh o‘zi yig‘iladi. |
-| **Vazifalar** | Kunning eng muhim 3 ishi (★), bajarilmagan ish ertasi kuni o‘zi “Bugun”ga o‘tadi. Kechqurun “Kunni yopish”. |
-| **Rejalar** | Haftalik va oylik maqsadlar: “3 marta sport”, “2 kun yugurish” yoki “butun hafta shirinliksiz”. |
-| **Xarajatlar** | Kategoriya bo‘yicha tez kiritish, ikonka va ranglar, kun / hafta / oy kesimida hisobot. |
-| **To‘lovlar** | Oylik va yillik to‘lovlar, so‘m yoki dollarda. Muddatidan 3 kun, 1 kun oldin va o‘sha kuni eslatma. “To‘landi” bosilsa, xarajatlarga o‘zi yoziladi. |
-| **Kitoblar** | Qog‘oz, elektron va audio kitoblar (bet yoki trek bo‘yicha), yillik maqsad, o‘qish streaki, xulosa va amaliy qadam. |
-| **Haftalik xulosa** | Yakshanba kuni odatlar, vazifalar va xarajatlar bo‘yicha qisqa hisobot. |
+| **Bugun** | Kunning holati: 4 ta ko‘rsatkich, asosiy ishlar, odatlar jadvali. Guruhdagi barcha odatlar bajarilsa, guruh o‘zi yig‘iladi. |
+| **Reja** | Kun — vazifalar (eng muhim 3 ta ★, bajarilmagan ish ertasi kuni o‘zi ko‘chadi, “Kunni yopish”). Hafta / Oy — maqsadlar: “3 marta sport”, “butun hafta shirinliksiz”. |
+| **Odatlar** | Faqat galochka. Streak, 3 darajali ustuvorlik, oyiga 1 marta avtomatik muzlatish. Statistika va darajalar: 21 kun — Barqaror, 33 — Mustahkam, 66 — O‘zlashtirildi. |
+| **Kitoblar** | Qog‘oz, elektron va audio kitoblar (bet yoki trek), yillik maqsad, o‘qish streaki, xulosa va amaliy qadam. |
+| **Pul** | Xarajatlar kategoriya va ikonkalar bilan, Excel’ga (CSV) eksport. Oylik va yillik to‘lovlar (so‘m/dollar), eslatmalar, oldindan to‘lashni belgilash. |
+| **Ko‘rinish** | 4 ta mavzu (Qorong‘i, Yorug‘, AMOLED qora, Tungi ko‘k), matn o‘lchami. Sanalar kun.oy.yil ko‘rinishida. |
+| **Zaxira** | Haftalik avtomatik zaxira telefon xotirasiga (Documents/ProOS), qo‘lda JSON eksport/import. |
 | **Yangilanish** | Yangi versiya chiqsa, ilovaning o‘zida xabar chiqadi. |
 
 ## Ma’lumotlar xavfsizligi
 
 - Barcha ma’lumotlar **faqat telefoningizda** saqlanadi. Server, ro‘yxatdan o‘tish va reklama yo‘q.
-- Internetga faqat bitta so‘rov ketadi: yangi versiya bor-yo‘qligini shu repodan tekshirish.
+- Internetga faqat ikki holatda chiqadi: yangi versiyani tekshirish va “Dasturlar” sahifasidagi ro‘yxat.
 - Sozlamalar → **Zaxira nusxa** orqali ma’lumotlarni JSON faylga saqlab, boshqa telefonda tiklash mumkin.
 - Yangi versiyani ustidan o‘rnatganda ma’lumotlar o‘chmaydi.
 

@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { useStore, today, addDays, dkey, parse, WD, wday, MON, addTask, patchTask, toggleTask, deleteTask, starsOn, sortTasks } from './store.js';
+import { useStore, today, addDays, dkey, parse, WD, wday, MON, fmtD, addTask, patchTask, toggleTask, deleteTask, starsOn, sortTasks } from './store.js';
 import { Header, Icon, Sheet, toast } from './ui.jsx';
 
 export const dayLabel = (k) => {
@@ -8,7 +8,7 @@ export const dayLabel = (k) => {
   if (k === t) return 'Bugun';
   if (k === m) return 'Ertaga';
   const d = parse(k);
-  return `${WD[wday(d)]}, ${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}`;
+  return `${WD[wday(d)]}, ${fmtD(d)}`;
 };
 
 function DateChips({ value, onChange }) {
@@ -16,13 +16,13 @@ function DateChips({ value, onChange }) {
   const other = value && value !== t && value !== m;
   return (
     <div class="chips wrap">
-      <button class={'chip3' + (value === t ? ' on' : '')} style="--c:#F5B642" onClick={() => onChange(t)}>Bugun</button>
-      <button class={'chip3' + (value === m ? ' on' : '')} style="--c:#F5B642" onClick={() => onChange(m)}>Ertaga</button>
-      <label class={'chip3 datechip' + (other ? ' on' : '')} style="--c:#F5B642">
+      <button class={'chip3' + (value === t ? ' on' : '')} style="--c:var(--ac)" onClick={() => onChange(t)}>Bugun</button>
+      <button class={'chip3' + (value === m ? ' on' : '')} style="--c:var(--ac)" onClick={() => onChange(m)}>Ertaga</button>
+      <label class={'chip3 datechip' + (other ? ' on' : '')} style="--c:var(--ac)">
         {other ? dayLabel(value) : 'Sana…'}
         <input type="date" value={value || ''} min={t} onInput={(e) => e.currentTarget.value && onChange(e.currentTarget.value)} aria-label="Sana tanlash" />
       </label>
-      <button class={'chip3' + (value === null ? ' on' : '')} style="--c:#F5B642" onClick={() => onChange(null)}>Sanasiz</button>
+      <button class={'chip3' + (value === null ? ' on' : '')} style="--c:var(--ac)" onClick={() => onChange(null)}>Sanasiz</button>
     </div>
   );
 }
@@ -42,11 +42,11 @@ export function TaskRow({ x, onOpen, showDate }) {
         {(x.time || n > 0 || showDate) && (
           <span class="xs muted">
             {showDate && x.date ? dayLabel(x.date) : ''}{showDate && x.date && x.time ? ' · ' : ''}{x.time}
-            {n > 0 && <span style={{ color: n >= 3 ? '#F4A08A' : '#8C8D95' }}>{(x.time || (showDate && x.date)) ? ' · ' : ''}↻{n}</span>}
+            {n > 0 && <span style={{ color: n >= 3 ? '#F4A08A' : 'var(--mu3)' }}>{(x.time || (showDate && x.date)) ? ' · ' : ''}↻{n}</span>}
           </span>
         )}
       </button>
-      {!x.done && <button class="ibtn" aria-label="Eng muhim" onClick={star} style={{ color: x.star ? '#F5B642' : '#4A4B52' }}><Icon.star size={20} on={x.star} /></button>}
+      {!x.done && <button class="ibtn" aria-label="Eng muhim" onClick={star} style={{ color: x.star ? 'var(--ac)' : 'var(--bd)' }}><Icon.star size={20} on={x.star} /></button>}
     </div>
   );
 }
@@ -80,7 +80,7 @@ export function TaskForm({ x, onClose }) {
   );
 }
 
-export default function Tasks({ go }) {
+export default function Tasks({ go, embedded }) {
   const s = useStore();
   const t = dkey(today()), m = dkey(addDays(today(), 1));
   const [text, setText] = useState('');
@@ -99,11 +99,13 @@ export default function Tasks({ go }) {
   const add = () => { if (!text.trim()) return; addTask(text, date); setText(''); };
 
   return (
-    <div class="page">
-      <div class="top">
-        <h1>Vazifalar</h1>
-        <button class="tbtn acc row" style="gap:6px;align-items:center" onClick={() => go('review')}><Icon.moon size={18} /> Kunni yopish</button>
-      </div>
+    <div class={embedded ? '' : 'page'}>
+      {!embedded && (
+        <div class="top">
+          <h1>Vazifalar</h1>
+          <button class="tbtn acc row" style="gap:6px;align-items:center" onClick={() => go('review')}><Icon.moon size={18} /> Kunni yopish</button>
+        </div>
+      )}
 
       <div class="card" style="display:flex;flex-direction:column;gap:10px">
         <div class="row" style="gap:8px">

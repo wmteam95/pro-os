@@ -85,7 +85,7 @@ export default function HabitDetail({ id, go, back }) {
       <div class="card">
         <b>Haftalik bajarilish</b>
         <div class="bars">
-          {weeks.map((w) => <div class="bc"><span class="xs muted">{w.p}%</span><i style={{ height: Math.max(4, w.p * 0.8) + 'px', background: w.cur ? '#F5B642' : '#4A4B52' }} /><span class="xs muted">{w.l}</span></div>)}
+          {weeks.map((w) => <div class="bc"><span class="xs muted">{w.p}%</span><i style={{ height: Math.max(4, w.p * 0.8) + 'px', background: w.cur ? 'var(--ac)' : 'var(--bd)' }} /><span class="xs muted">{w.l}</span></div>)}
         </div>
       </div>
     </div>

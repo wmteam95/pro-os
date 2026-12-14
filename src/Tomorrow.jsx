@@ -61,8 +61,8 @@ export default function Tomorrow({ back }) {
       {list.map((x) => (
         <div class="trow">
           <span class="grow col"><span>{x.text}</span>{x.time && <span class="xs muted">{x.time}</span>}</span>
-          <button class="ibtn" aria-label="Eng muhim" onClick={() => star(x)} style={{ color: x.star ? '#F5B642' : '#5E5F66' }}><Icon.star size={20} on={x.star} /></button>
-          <button class="ibtn" aria-label="O‘chirish" onClick={() => del(x.id)} style="color:#6E6F77"><Icon.trash size={18} /></button>
+          <button class="ibtn" aria-label="Eng muhim" onClick={() => star(x)} style={{ color: x.star ? 'var(--ac)' : 'var(--mu2)' }}><Icon.star size={20} on={x.star} /></button>
+          <button class="ibtn" aria-label="O‘chirish" onClick={() => del(x.id)} style="color:var(--mu2)"><Icon.trash size={18} /></button>
         </div>
       ))}
 

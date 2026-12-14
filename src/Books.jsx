@@ -1,10 +1,10 @@
 import { useState } from 'preact/hooks';
-import { useStore, update, today, addDays, dkey, parse, MON, BOOK_TYPES, unitOf, addBook, patchBook, logReading, bookStats, readingSummary, readingHabit, addTask } from './store.js';
+import { useStore, update, today, addDays, dkey, parse, MON, fmtD, BOOK_TYPES, unitOf, addBook, patchBook, logReading, bookStats, readingSummary, readingHabit, addTask } from './store.js';
 import { Header, Icon, Sheet, Seg, toast } from './ui.jsx';
 
 const COVERS = ['#F2D36B', '#A8D8A0', '#6CB8F5', '#F4A08A', '#A9A6F2', '#7CC4FA', '#F28BA8', '#E4E4E7'];
 const cover = (b) => COVERS[[...b.id].reduce((n, c) => n + c.charCodeAt(0), 0) % COVERS.length];
-const dshort = (d) => `${d.getDate()}-${MON[d.getMonth()].slice(0, 3)}`;
+const dshort = (d) => fmtD(d);
 const progText = (b) => (b.total ? `${b.progress} / ${b.total} ${unitOf(b)}` : `${b.progress} ${unitOf(b)}`);
 
 function Cover({ b, w = 56, h = 80, fs = 9 }) {
@@ -42,7 +42,7 @@ export function LogSheet({ initial, onClose }) {
         <span class="sm acc">{b.total ? `/ ${b.total} · ` : ''}bugun {delta >= 0 ? '+' : ''}{delta} {unitOf(b)}{b.total ? ` · ${Math.round((val / b.total) * 100)}%` : ''}</span>
       </div>
       <div class="row" style="gap:8px">
-        {(audio ? [1, 2, 3, 5] : [5, 10, 20, 30]).map((n) => <button class="mini grow" style="height:40px;color:#C9CAD0" onClick={() => setVal(clamp(val + n))}>+{n}</button>)}
+        {(audio ? [1, 2, 3, 5] : [5, 10, 20, 30]).map((n) => <button class="mini grow" style="height:40px;color:var(--tx2)" onClick={() => setVal(clamp(val + n))}>+{n}</button>)}
       </div>
       {h && <div class="ok-note"><Icon.check size={18} stroke="#A8D8A0" /> “{h.name}” habitiga bugun avtomatik galochka qo‘yiladi</div>}
       <button class="btn1" onClick={save}>Saqlash</button>
@@ -172,9 +172,9 @@ export function BooksPanel({ go }) {
         {done.length === 0 && <div class="empty">Hali tugatilgan kitob yo‘q.</div>}
         {done.map((b) => (
           <button class="card left" style="display:block" onClick={() => go('book', b.id)}>
-            <span class="row sb" style="gap:8px"><b>{b.title}</b><span class="acc sm" style="white-space:nowrap">{'★'.repeat(b.rating || 0)}<span style="color:#3A3B42">{'★'.repeat(5 - (b.rating || 0))}</span></span></span>
+            <span class="row sb" style="gap:8px"><b>{b.title}</b><span class="acc sm" style="white-space:nowrap">{'★'.repeat(b.rating || 0)}<span style="color:var(--bd)">{'★'.repeat(5 - (b.rating || 0))}</span></span></span>
             <span class="xs muted" style="display:block;margin-top:4px">{b.author}{b.finishedAt ? ` · ${dshort(parse(b.finishedAt))}` : ''}</span>
-            {b.takeaways?.[0] && <span class="sm" style="display:block;margin-top:6px;color:#C9CAD0">“{b.takeaways[0]}”</span>}
+            {b.takeaways?.[0] && <span class="sm" style="display:block;margin-top:6px;color:var(--tx2)">“{b.takeaways[0]}”</span>}
           </button>
         ))}
       </>)}
@@ -236,7 +236,7 @@ export function BookDetail({ id, back, go }) {
         <div class="col" style="gap:6px;justify-content:center">
           <h2>{b.title}</h2>
           <span class="muted">{b.author}</span>
-          <span class="chips wrap"><span class="chip4">{BOOK_TYPES[b.type]}{b.total ? ` · ${b.total} ${unitOf(b)}` : ''}</span><span class="chip4" style="color:#F5B642">{statusTxt}</span></span>
+          <span class="chips wrap"><span class="chip4">{BOOK_TYPES[b.type]}{b.total ? ` · ${b.total} ${unitOf(b)}` : ''}</span><span class="chip4" style="color:var(--ac)">{statusTxt}</span></span>
         </div>
       </div>
 
@@ -252,7 +252,7 @@ export function BookDetail({ id, back, go }) {
       {b.status === 'done' && (
         <div class="card">
           <div class="row sb"><b>Tugatildi {b.finishedAt ? dshort(parse(b.finishedAt)) : ''}</b><span class="acc">{'★'.repeat(b.rating || 0)}</span></div>
-          {(b.takeaways || []).filter(Boolean).map((k, i) => <p class="sm" style="margin-top:8px;color:#C9CAD0">{i + 1}. {k}</p>)}
+          {(b.takeaways || []).filter(Boolean).map((k, i) => <p class="sm" style="margin-top:8px;color:var(--tx2)">{i + 1}. {k}</p>)}
           {b.action && <p class="sm" style="margin-top:8px"><span class="muted">Amaliy qadam:</span> {b.action}</p>}
         </div>
       )}
@@ -269,7 +269,7 @@ export function BookDetail({ id, back, go }) {
         <div class="card">
           <b>Oxirgi 14 kun</b>
           <div class="bars" style="height:80px;gap:5px">
-            {bars.map((v, i) => <div class="bc"><i style={{ height: Math.max(3, (v / mx) * 70) + 'px', background: v ? (i === 13 ? '#F5B642' : '#6E6F77') : '#2C2D33' }} /></div>)}
+            {bars.map((v, i) => <div class="bc"><i style={{ height: Math.max(3, (v / mx) * 70) + 'px', background: v ? (i === 13 ? 'var(--ac)' : 'var(--mu2)') : 'var(--line)' }} /></div>)}
           </div>
           <p class="xs muted" style="margin-top:8px">{st.readDays} kun o‘qildi</p>
         </div>
@@ -277,14 +277,14 @@ export function BookDetail({ id, back, go }) {
 
       <div class="card">
         <b>Eslatmalar</b>
-        {(b.notes || []).map((n) => <p class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #26272C;color:#C9CAD0;line-height:1.45">{n.text} <span class="xs muted">· {n.at}-{unitOf(b)}</span></p>)}
+        {(b.notes || []).map((n) => <p class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--c2);color:var(--tx2);line-height:1.45">{n.text} <span class="xs muted">· {n.at}-{unitOf(b)}</span></p>)}
         <button class="link" style="display:block;margin-top:8px" onClick={() => setSheet('note')}>+ Fikr yozish</button>
       </div>
 
       {b.status !== 'done' && (
         <div class="row" style="gap:8px">
           <button class="btn2 grow" style="color:#A8D8A0" onClick={() => go('bookdone', b.id)}>Tugatdim</button>
-          <button class="btn2 grow" style="color:#C9CAD0" onClick={drop}>{b.status === 'dropped' ? 'Navbatga qaytarish' : 'Tashlab qo‘yish'}</button>
+          <button class="btn2 grow" style="color:var(--tx2)" onClick={drop}>{b.status === 'dropped' ? 'Navbatga qaytarish' : 'Tashlab qo‘yish'}</button>
         </div>
       )}
 
@@ -321,7 +321,7 @@ export function BookFinish({ id, back }) {
         <span class="sm muted">{st.days} kunda{b.total ? ` · ${b.total} ${unitOf(b)}` : ''}</span>
       </div>
       <div class="row" style="justify-content:center;gap:6px;margin-bottom:16px">
-        {[1, 2, 3, 4, 5].map((n) => <button class="ibtn" aria-label={n + ' yulduz'} onClick={() => setR(n)} style={{ color: n <= r ? '#F5B642' : '#3A3B42' }}><Icon.star size={34} on /></button>)}
+        {[1, 2, 3, 4, 5].map((n) => <button class="ibtn" aria-label={n + ' yulduz'} onClick={() => setR(n)} style={{ color: n <= r ? 'var(--ac)' : 'var(--bd)' }}><Icon.star size={34} on /></button>)}
       </div>
       <b>3 ta asosiy fikr</b>
       <p class="sm muted" style="margin:4px 0 8px">Kitobdan nima oldingiz? Bir yildan keyin aynan shu qatorlar esda qoladi.</p>

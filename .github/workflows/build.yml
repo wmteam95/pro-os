@@ -57,10 +57,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          CODE=$(grep -oP 'versionCode \K[0-9]+' android/app/build.gradle)
           NAME=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
-          if gh release view "b$CODE" >/dev/null 2>&1; then
-            gh release upload "b$CODE" ProOS.apk --clobber
+          TAG="v$NAME"
+          SIZE=$(awk "BEGIN{printf \"%.1f\", $(stat -c%s ProOS.apk)/1048576}")
+          NOTES="docs/changelog/$TAG.md"
+          { [ -f "$NOTES" ] && cat "$NOTES" || echo "Pro OS $NAME"; echo; echo "📦 APK hajmi: $SIZE MB"; } > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ProOS.apk --clobber
+            gh release edit "$TAG" --notes-file notes.md
           else
-            gh release create "b$CODE" ProOS.apk --title "Pro OS $NAME" --notes "Pro OS $NAME (build $CODE)" --latest
+            gh release create "$TAG" ProOS.apk --title "Pro OS $TAG" --notes-file notes.md --latest
           fi
