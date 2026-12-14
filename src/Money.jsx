@@ -275,12 +275,13 @@ function Payments() {
                 <button class="row left" style="gap:12px;align-items:center;width:100%" onClick={() => setEdit({ p })}>
                   <span class="daysbox" style={{ background: d < 0 ? 'var(--badbg)' : soon ? 'var(--acbg)' : 'var(--c2)', color: d < 0 ? '#F4B4BC' : soon ? 'var(--ac)' : 'var(--mu)' }}><b>{Math.abs(d)}</b><span>{d < 0 ? 'kech' : 'kun'}</span></span>
                   <span class="grow col left" style="gap:4px;min-width:0">
-                    <span class="row" style="gap:6px;align-items:baseline;min-width:0">
-                      <span class="ell" style="font-weight:500">{p.name}</span>
-                      <span class="muted">|</span>
-                      <span class="sm muted" style="white-space:nowrap">{fmtK(p.nextDate)}</span>
-                    </span>
-                    <span class="row" style="gap:6px;align-items:center">
+                    {p.name.length > (soon ? 16 : 9) ? (<>
+                      <span style="font-weight:500;line-height:1.3;overflow-wrap:anywhere">{p.name}</span>
+                      <span class="sm muted">{fmtK(p.nextDate)}</span>
+                    </>) : (
+                      <span style="white-space:nowrap"><span style="font-weight:500">{p.name}</span><span class="muted"> | </span><span class="sm muted">{fmtK(p.nextDate)}</span></span>
+                    )}
+                    <span class="row" style="gap:4px 6px;align-items:center;flex-wrap:wrap">
                       {pcat(p) && <span style={{ color: pcat(p).color, display: 'flex' }}><LIcon name={pcat(p).icon} size={14} /></span>}
                       <b class="sm">{fmt(toUZS(p, R))} so‘m</b>
                       <span class="xs muted">/ {p.period === 'month' ? 'oy' : 'yil'}</span>
