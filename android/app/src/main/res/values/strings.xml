@@ -4,5 +4,4 @@
     <string name="title_activity_main">Pro OS</string>
     <string name="package_name">uz.umaxmudov.odat</string>
     <string name="custom_url_scheme">uz.umaxmudov.odat</string>
-    <string name="widget_desc">Bugungi odatlar va bajarilganlar soni</string>
 </resources>

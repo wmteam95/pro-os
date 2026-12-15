@@ -28,7 +28,6 @@ Talab: Android 8.0 va undan yuqori.
 | **Odatlar** | Faqat galochka. Streak, 3 darajali ustuvorlik, oyiga 1 marta avtomatik muzlatish. Statistika va darajalar: 21 kun — Barqaror, 33 — Mustahkam, 66 — O‘zlashtirildi. “Qachon / nimadan keyin” bog‘lanishi. |
 | **Kitoblar** | Qog‘oz, elektron va audio kitoblar (bet yoki trek), internetdan qidirish (muallif, muqova, betlar soni o‘zi to‘ladi), yillik maqsad, o‘qish streaki, xulosa. |
 | **Fokus** | Pomodoro taymeri: telefon eniga buriladi, raqamli soat ko‘rinishida (4 xil shrift), tanaffusdan keyin “Davom etish”. Kunlik va haftalik fokus statistikasi. |
-| **Widget** | Bosh ekranda bugungi odatlar ro‘yxati va bajarilganlar soni. |
 | **Pul** | Xarajatlar kategoriya va ikonkalar bilan, Excel’ga (CSV) eksport. Oylik va yillik to‘lovlar (so‘m/dollar), eslatmalar, oldindan to‘lashni belgilash. |
 | **Ko‘rinish** | 4 ta mavzu (Qorong‘i, Yorug‘, AMOLED qora, Tungi ko‘k), matn o‘lchami. Sanalar kun.oy.yil ko‘rinishida. |
 | **Zaxira** | Haftalik avtomatik zaxira telefon xotirasiga (Documents/ProOS), qo‘lda JSON eksport/import. |
