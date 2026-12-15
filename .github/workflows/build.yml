@@ -18,8 +18,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          VITE_GBOOKS_KEY: ${{ secrets.GBOOKS_KEY }}
       - run: npx cap sync android
       - uses: actions/setup-java@v4
         with:
