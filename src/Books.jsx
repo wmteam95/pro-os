@@ -82,7 +82,7 @@ function AddSheet({ onClose }) {
     if (!q.trim()) return;
     setSt({ busy: true, res: null, err: '' });
     try { const res = await searchBooks(q.trim()); setSt({ busy: false, res, err: '' }); }
-    catch (e) { setSt({ busy: false, res: null, err: 'Qidirib bo‘lmadi. Internetni tekshiring.', code: String(e && e.message || e).slice(0, 80) }); }
+    catch (e) { setSt({ busy: false, res: null, err: e && e.limit ? 'Kitob bazalari hozir band (so‘rovlar limiti). Birozdan keyin urinib ko‘ring yoki qo‘lda kiriting.' : 'Qidirib bo‘lmadi. Internetni tekshiring.', code: String(e && e.message || e).slice(0, 80) }); }
   };
   const choose = async (r, i) => {
     setPicking(i);

@@ -27,8 +27,11 @@ async function getJSON(url) {
   }
 }
 
+// Ixtiyoriy Google Books API kaliti (GitHub Secrets → GBOOKS_KEY). Kalitsiz Google tez-tez 429 beradi.
+const GKEY = import.meta.env.VITE_GBOOKS_KEY || '';
+
 async function google(q) {
-  const d = await getJSON(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=12&printType=books`);
+  const d = await getJSON(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=12&printType=books${GKEY ? '&key=' + GKEY : ''}`);
   return (d.items || []).map((it) => {
     const v = it.volumeInfo || {};
     const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail || '';
@@ -40,21 +43,37 @@ async function google(q) {
   });
 }
 
-async function openLib(q) {
-  const d = await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=10&fields=title,author_name,first_publish_year,number_of_pages_median,cover_i,language`);
+const OL_FIELDS = 'title,author_name,first_publish_year,number_of_pages_median,cover_i';
+async function openLib(param, q) {
+  const d = await getJSON(`https://openlibrary.org/search.json?${param}=${encodeURIComponent(q)}&limit=10&fields=${OL_FIELDS}`);
   return (d.docs || []).map((x) => ({
     title: x.title || '', author: (x.author_name || []).slice(0, 2).join(', '), year: x.first_publish_year ? String(x.first_publish_year) : '',
     pages: x.number_of_pages_median || 0, lang: '', cover: x.cover_i ? `https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg` : '', src: 'Open Library',
   }));
 }
 
-export async function searchBooks(q) {
-  let res = [];
-  let err = null;
-  try { res = await google(q); } catch (e) { err = e; }
-  if (res.length < 4) { try { res = res.concat(await openLib(q)); } catch (e) { err = err || e; } }
-  if (!res.length && err) throw err;
-  // takrorlarni olib tashlash
+// O‘zbekcha tutuq belgilarini bir xil qilish: ‘ ’ ʻ ʼ ` → '
+const norm = (q) => q.replace(/[\u2018\u2019\u02BB\u02BC`´]/g, "'").replace(/\s+/g, ' ').trim();
+
+export class SearchError extends Error {}
+
+export async function searchBooks(query) {
+  const q = norm(query);
+  const bare = q.replace(/'/g, '');
+  const errs = [];
+  const safe = (p, name) => p.catch((e) => { errs.push(name + ': ' + (e.message || e)); return []; });
+  // Ikkala manba parallel: biri ishlamasa ham ikkinchisi natija beradi
+  const [g, o] = await Promise.all([safe(google(q), 'Google'), safe(openLib('q', q), 'OpenLib')]);
+  let res = g.concat(o);
+  if (!res.length && bare !== q) {
+    const [g2, o2] = await Promise.all([safe(google(bare), 'Google'), safe(openLib('title', bare), 'OpenLib')]);
+    res = g2.concat(o2);
+  }
+  if (!res.length && errs.length >= 2) {
+    const e = new SearchError(errs.slice(0, 2).join(' · '));
+    e.limit = errs.every((x) => x.includes('429'));
+    throw e;
+  }
   const seen = new Set();
   return res.filter((r) => { const k = (r.title + '|' + r.author).toLowerCase(); if (seen.has(k) || !r.title) return false; seen.add(k); return true; }).slice(0, 15);
 }
