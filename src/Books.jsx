@@ -1,4 +1,5 @@
-import { useState } from 'preact/hooks';
+import { useState, useRef } from 'preact/hooks';
+import { searchBooks, downloadCover, fileToCover } from './bookSearch.js';
 import { useStore, update, today, addDays, dkey, parse, MON, fmtD, BOOK_TYPES, unitOf, addBook, patchBook, logReading, bookStats, readingSummary, readingHabit, addTask } from './store.js';
 import { Header, Icon, Sheet, Seg, toast } from './ui.jsx';
 
@@ -8,7 +9,25 @@ const dshort = (d) => fmtD(d);
 const progText = (b) => (b.total ? `${b.progress} / ${b.total} ${unitOf(b)}` : `${b.progress} ${unitOf(b)}`);
 
 function Cover({ b, w = 56, h = 80, fs = 9 }) {
+  if (b.cover) return <img class="cover" src={b.cover} alt="" style={{ width: w + 'px', height: h + 'px', objectFit: 'cover', padding: 0 }} />;
   return <span class="cover" style={{ width: w + 'px', height: h + 'px', background: cover(b), fontSize: fs + 'px' }}>{w > 40 ? b.title.toUpperCase() : ''}</span>;
+}
+
+// Muqova: ko'rinishi + galereyadan almashtirish
+function CoverPick({ f, set }) {
+  const ref = useRef(null);
+  const pick = async (e) => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (file) set('cover', await fileToCover(file)); };
+  return (
+    <div class="row" style="gap:14px;align-items:flex-end;margin-bottom:8px">
+      <Cover b={{ id: f.title || 'x', title: f.title || 'Kitob', cover: f.cover }} w={84} h={124} fs={11} />
+      <div class="col" style="gap:8px">
+        {f.src && <span class="xs" style="color:#7ED6A0">✓ {f.src}’dan olindi</span>}
+        <button class="mini" onClick={() => ref.current.click()}>{f.cover ? 'Muqovani almashtirish' : 'Muqova qo‘shish'}</button>
+        {f.cover && <button class="mini muted" onClick={() => set('cover', '')}>Muqovani olib tashlash</button>}
+      </div>
+      <input ref={ref} type="file" accept="image/*" style="display:none" onChange={pick} />
+    </div>
+  );
 }
 
 // ---------- "Bugun o'qidim" ----------
@@ -53,19 +72,56 @@ export function LogSheet({ initial, onClose }) {
 
 // ---------- Kitob qo'shish ----------
 function AddSheet({ onClose }) {
-  const [f, setF] = useState({ title: '', author: '', type: 'paper', total: '', status: 'queue' });
-  const set = (k, v) => setF({ ...f, [k]: v });
+  const [f, setF] = useState({ title: '', author: '', type: 'paper', total: '', status: 'queue', cover: '' });
+  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
+  const [mode, setMode] = useState('search');
+  const [q, setQ] = useState('');
+  const [st, setSt] = useState({ busy: false, res: null, err: '' });
+  const [picking, setPicking] = useState(-1);
+  const find = async () => {
+    if (!q.trim()) return;
+    setSt({ busy: true, res: null, err: '' });
+    try { const res = await searchBooks(q.trim()); setSt({ busy: false, res, err: '' }); }
+    catch (e) { setSt({ busy: false, res: null, err: 'Qidirib bo‘lmadi. Internetni tekshiring.' }); }
+  };
+  const choose = async (r, i) => {
+    setPicking(i);
+    const cov = await downloadCover(r.cover);
+    setF((p) => ({ ...p, title: r.title, author: r.author, total: r.pages ? String(r.pages) : '', cover: cov, src: r.src }));
+    setPicking(-1); setMode('form');
+  };
   const save = () => {
     if (!f.title.trim()) return toast('Kitob nomini yozing');
     addBook(f); toast('Kitob qo‘shildi'); onClose();
   };
+  if (mode === 'search') return (
+    <div class="col" style="gap:10px">
+      <div class="row" style="gap:8px">
+        <input class="inp grow" value={q} placeholder="Kitob nomi yoki muallif" onInput={(e) => setQ(e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && find()} aria-label="Kitob nomi" />
+        <button class="mini acc" style="height:48px;padding:0 16px" onClick={find}>Qidirish</button>
+      </div>
+      {st.busy && <div class="muted sm" style="padding:8px 0">Qidirilmoqda…</div>}
+      {st.err && <div class="sm" style="color:#F28B8B">{st.err}</div>}
+      {st.res && <div class="xs muted">{st.res.length ? `${st.res.length} ta natija · Google Books va Open Library` : 'Hech narsa topilmadi'}</div>}
+      {st.res && st.res.map((r, i) => (
+        <button class="bres" onClick={() => choose(r, i)} disabled={picking >= 0}>
+          {r.cover ? <img src={r.cover} alt="" class="bres-img" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <span class="bres-img" />}
+          <span class="grow col left" style="gap:2px"><b style="font-weight:600;line-height:1.3">{r.title}</b><span class="sm muted">{r.author}</span><span class="xs muted">{[r.year, r.pages ? r.pages + ' bet' : '', r.lang].filter(Boolean).join(' · ')}</span></span>
+          {picking === i ? <span class="xs muted">…</span> : <Icon.next size={18} />}
+        </button>
+      ))}
+      <div class="col c" style="gap:8px;margin-top:6px"><span class="sm muted">Kerakli kitob topilmadimi?</span><button class="btn2" style="margin:0" onClick={() => { setF((p) => ({ ...p, title: q.trim() })); setMode('form'); }}>Qo‘lda kiritish</button></div>
+    </div>
+  );
   return (
     <div class="col">
+      <CoverPick f={f} set={set} />
       <label class="fl">Nomi<input class="inp" value={f.title} onInput={(e) => set('title', e.currentTarget.value)} /></label>
       <label class="fl">Muallif<input class="inp" value={f.author} onInput={(e) => set('author', e.currentTarget.value)} /></label>
       <div class="fl">Turi<Seg items={Object.entries(BOOK_TYPES)} value={f.type} onChange={(v) => set('type', v)} /></div>
       <label class="fl">{f.type === 'audio' ? 'Treklar (qismlar) soni' : 'Betlar soni'}<input class="inp" inputmode="numeric" value={f.total} onInput={(e) => set('total', e.currentTarget.value.replace(/\D/g, ''))} /></label>
       <div class="fl">Holati<Seg items={[['queue', 'Navbatda'], ['reading', 'O‘qilmoqda'], ['done', 'O‘qildi']]} value={f.status} onChange={(v) => set('status', v)} /></div>
+      {f.type === 'audio' && f.src && <p class="xs muted">Audio kitobda treklar sonini o‘zingiz kiriting.</p>}
       <button class="btn1" onClick={save}>Saqlash</button>
     </div>
   );
@@ -193,15 +249,16 @@ export function BooksPanel({ go }) {
 
 // ---------- Kitob sahifasi ----------
 function EditSheet({ b, onClose, home }) {
-  const [f, setF] = useState({ title: b.title, author: b.author, type: b.type, total: String(b.total || '') });
-  const set = (k, v) => setF({ ...f, [k]: v });
+  const [f, setF] = useState({ title: b.title, author: b.author, type: b.type, total: String(b.total || ''), cover: b.cover || '' });
+  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
   return (
     <div class="col">
+      <CoverPick f={f} set={set} />
       <label class="fl">Nomi<input class="inp" value={f.title} onInput={(e) => set('title', e.currentTarget.value)} /></label>
       <label class="fl">Muallif<input class="inp" value={f.author} onInput={(e) => set('author', e.currentTarget.value)} /></label>
       <div class="fl">Turi<Seg items={Object.entries(BOOK_TYPES)} value={f.type} onChange={(v) => set('type', v)} /></div>
       <label class="fl">{f.type === 'audio' ? 'Treklar (qismlar) soni' : 'Betlar soni'}<input class="inp" inputmode="numeric" value={f.total} onInput={(e) => set('total', e.currentTarget.value.replace(/\D/g, ''))} /></label>
-      <button class="btn1" onClick={() => { if (!f.title.trim()) return; patchBook(b.id, (x) => { x.title = f.title.trim(); x.author = f.author.trim(); x.type = f.type; x.total = Number(f.total) || 0; }); onClose(); }}>Saqlash</button>
+      <button class="btn1" onClick={() => { if (!f.title.trim()) return; patchBook(b.id, (x) => { x.title = f.title.trim(); x.author = f.author.trim(); x.type = f.type; x.total = Number(f.total) || 0; x.cover = f.cover || ''; }); onClose(); }}>Saqlash</button>
       <button class="btn2 danger" onClick={() => { if (confirm(`“${b.title}” o‘chirilsinmi?`)) { update((s) => { s.books = s.books.filter((x) => x.id !== b.id); }); home(); } }}>O‘chirish</button>
     </div>
   );

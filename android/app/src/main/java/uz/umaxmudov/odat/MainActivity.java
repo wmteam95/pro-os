@@ -11,4 +11,11 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
+
+    // Ilovadan chiqilganda bosh ekran widgetini yangilash
+    @Override
+    public void onPause() {
+        super.onPause();
+        try { HabitsWidget.refresh(this); } catch (Exception e) { /* widget yo'q */ }
+    }
 }

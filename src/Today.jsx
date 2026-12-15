@@ -1,6 +1,7 @@
 import { addStarterHabits } from './store.js';
 import { useStore, today, addDays, dkey, fmtDay, WD, wday, PRI, isSched, cellState, setCell, habitStats, dayScore, weekKey, goalProgress, sortTasks, toggleTask, isDone, setUi } from './store.js';
 import { Icon } from './ui.jsx';
+import { Tomato, minutesOn, fmtMin } from './Fokus.jsx';
 import { useUpdate, downloadUpdate } from './update.js';
 
 function Cell({ h, d, s, fz }) {
@@ -61,13 +62,21 @@ export default function Today({ go }) {
     <div class="page">
       <div class="top">
         <div><h1>Bugun</h1><span class="muted">{fmtDay(t)}</span></div>
-        <button class="ibtn box" aria-label="Sozlamalar" onClick={() => go('settings')}><Icon.gear /></button>
+        <div class="row" style="gap:8px">
+          <button class="ibtn box" aria-label="Fokus" onClick={() => go('fokus')}><Tomato size={24} /></button>
+          <button class="ibtn box" aria-label="Sozlamalar" onClick={() => go('settings')}><Icon.gear /></button>
+        </div>
       </div>
 
       <div class="tiles">
         {tiles.map(([l, v, ok]) => <div class={'tile' + (ok ? ' ok' : '')}><b>{v}</b><span>{l}</span></div>)}
       </div>
 
+      {minutesOn(s, tk) > 0 && (
+        <button class="card left row" style="gap:10px;align-items:center" onClick={() => go('fokus')}>
+          <Tomato size={18} /><b class="grow left">Bugun fokus</b><b class="acc">{fmtMin(minutesOn(s, tk))}</b>
+        </button>
+      )}
       {up.available && (
         <button class="card left upd" onClick={downloadUpdate}><span class="grow col"><b>{up.latest} tayyor</b><span class="xs muted">Yuklab olib, o‘rnating — ma’lumotlar saqlanadi</span></span><span class="acc sm">Yuklab olish ›</span></button>
       )}
@@ -133,7 +142,7 @@ export default function Today({ go }) {
                 <div class="hrow">
                   <button class="hname" onClick={() => go('habit', h.id)}>
                     <span style={{ color: h.color }}>{h.name}</span>
-                    <span class="sub"><Icon.flame size={13} /><b class="acc">{st.cur}</b>{!st.freezeLeft && <span> · ❄ bu oy ishlatildi</span>}</span>
+                    <span class="sub"><Icon.flame size={13} /><b class="acc">{st.cur}</b>{h.cue && <span> · {h.cue}</span>}{!st.freezeLeft && <span> · ❄ bu oy ishlatildi</span>}</span>
                   </button>
                   {days.map((d) => <Cell h={h} d={d} s={s} fz={st.fz} />)}
                 </div>

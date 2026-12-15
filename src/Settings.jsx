@@ -5,6 +5,7 @@ import { ensurePermission } from './notify.js';
 import { checkUpdate, downloadUpdate, useUpdate } from './update.js';
 import { saveAndShare } from './files.js';
 import { runBackup } from './backup.js';
+import { TimerSettings } from './Fokus.jsx';
 
 export const THEMES = [
   { id: 'dark', name: 'Qorong‘i', bg: '#111214', card: '#1C1D21', tx: '#ECECEE', ac: '#F5B642' },
@@ -12,7 +13,7 @@ export const THEMES = [
   { id: 'amoled', name: 'AMOLED qora', bg: '#000000', card: '#0E0E10', tx: '#ECECEE', ac: '#F5B642' },
   { id: 'night', name: 'Tungi ko‘k', bg: '#0E1420', card: '#172033', tx: '#E6ECF5', ac: '#7FB2F0' },
 ];
-const VERSION = '1.6.1';
+const VERSION = '1.7.0';
 const APPS_URL = 'https://wmteam95.github.io/apps.json';
 
 const set = (k, v) => update((st) => { st.settings[k] = v; });
@@ -205,7 +206,7 @@ function About() {
 
 const PAGES = {
   theme: ['Ko‘rinish', Theme], reminders: ['Eslatmalar', Reminders], archive: ['Arxiv', Archive], cards: ['Kartalar', Cards],
-  backup: ['Zaxira nusxa', Backup], updates: ['Yangilanish', Updates], apps: ['Dasturlar', Apps], about: ['Ilova haqida', About],
+  backup: ['Zaxira nusxa', Backup], updates: ['Yangilanish', Updates], apps: ['Dasturlar', Apps], about: ['Ilova haqida', About], timer: ['Taymer shrifti', TimerSettings],
 };
 
 export default function Settings({ back, go, id }) {

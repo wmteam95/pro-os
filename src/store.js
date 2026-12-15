@@ -46,10 +46,11 @@ function seed() {
     todos: {},
     tasks: [],
     books: [],
+    focus: [],
     cats: [],
     expenses: [],
     payments: [],
-    settings: { eveningTime: '21:00', eveningOn: true, weeklyOn: true, yearGoal: 24, cards: [], ui: { t: true, b: false, g: false, hA: true, hB: true, hC: true, done: {} }, usdRate: 12063.54, monthLimit: 0, payRemindTime: '10:00', theme: 'dark', textSize: 'm', autoBackup: true, lastBackup: '' },
+    settings: { eveningTime: '21:00', eveningOn: true, weeklyOn: true, yearGoal: 24, cards: [], ui: { t: true, b: false, g: false, hA: true, hB: true, hC: true, done: {} }, usdRate: 12063.54, monthLimit: 0, payRemindTime: '10:00', theme: 'dark', textSize: 'm', timerFont: 'digital', timerColor: '#ECECEE', timerSeconds: true, focusWork: 25, focusBreak: 5, focusCount: 4, autoBackup: true, lastBackup: '' },
   };
 }
 
@@ -75,7 +76,7 @@ export function migrate(s) {
   if (!s || !Array.isArray(s.habits)) return null;
   const base = seed();
   const out = { ...base, ...s, settings: { ...base.settings, ...(s.settings || {}) }, checks: s.checks || {}, goals: s.goals || [], todos: s.todos || {},
-    cats: s.cats || [], expenses: s.expenses || [], payments: s.payments || base.payments, tasks: s.tasks || [], books: s.books || [] };
+    cats: s.cats || [], expenses: s.expenses || [], payments: s.payments || base.payments, tasks: s.tasks || [], books: s.books || [], focus: s.focus || [] };
   // v1.2: eski "Ertaga" ro'yxatlari -> vazifalar
   if (!s.tasks) {
     for (const k in out.todos) for (const x of out.todos[k]) out.tasks.push({ id: x.id || uid(), text: x.text, date: k, time: x.time || '', star: !!x.star, done: !!x.done, doneAt: x.done ? k : null, moves: [], createdAt: k });
@@ -312,7 +313,7 @@ export const BOOK_TYPES = { paper: 'Qog‘oz', ebook: 'Elektron', audio: 'Audio'
 export const unitOf = (b) => (b.type === 'audio' ? 'qism' : 'bet');
 
 export function addBook(v) {
-  update((s) => { s.books.push({ id: uid(), title: v.title.trim(), author: (v.author || '').trim(), type: v.type || 'paper', total: Number(v.total) || 0, progress: 0, status: v.status || 'queue', startedAt: v.status === 'reading' ? dkey(today()) : null, finishedAt: v.status === 'done' ? dkey(today()) : null, log: {}, notes: [], rating: 0, takeaways: [], action: '', createdAt: dkey(today()) }); });
+  update((s) => { s.books.push({ id: uid(), title: v.title.trim(), author: (v.author || '').trim(), type: v.type || 'paper', total: Number(v.total) || 0, progress: 0, status: v.status || 'queue', cover: v.cover || '', startedAt: v.status === 'reading' ? dkey(today()) : null, finishedAt: v.status === 'done' ? dkey(today()) : null, log: {}, notes: [], rating: 0, takeaways: [], action: '', createdAt: dkey(today()) }); });
 }
 
 export function patchBook(id, fn) {

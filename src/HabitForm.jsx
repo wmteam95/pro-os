@@ -2,6 +2,8 @@ import { useState } from 'preact/hooks';
 import { useStore, update, uid, today, dkey, WD, PRI, COLORS, ALL_DAYS } from './store.js';
 import { Header, ColorPick, Seg, toast } from './ui.jsx';
 
+const CUES = ['Uyg‘onganda', 'Nonushtadan keyin', 'Ishga yo‘lda', 'Ishdan qaytgach', 'Kechki ovqatdan keyin', 'Uxlashdan oldin'];
+
 export default function HabitForm({ id, back, home }) {
   const s = useStore();
   const ex = id && s.habits.find((h) => h.id === id);
@@ -13,8 +15,8 @@ export default function HabitForm({ id, back, home }) {
     if (!name) return toast('Nomini yozing');
     if (!f.days.length) return toast('Kamida bitta kun tanlang');
     update((st) => {
-      if (ex) Object.assign(st.habits.find((h) => h.id === id), { ...f, name });
-      else st.habits.push({ ...f, name, id: uid(), archived: false, createdAt: dkey(today()) });
+      if (ex) Object.assign(st.habits.find((h) => h.id === id), { ...f, name, cue: (f.cue || '').trim() });
+      else st.habits.push({ ...f, name, cue: (f.cue || '').trim(), id: uid(), archived: false, createdAt: dkey(today()) });
     });
     back();
   };
@@ -42,6 +44,13 @@ export default function HabitForm({ id, back, home }) {
       <label class="fl">Nomi
         <input class="inp" value={f.name} placeholder="Masalan: 20 bet kitob o‘qish" onInput={(e) => set('name', e.currentTarget.value)} style={{ color: f.color }} />
       </label>
+      <div class="fl">Qachon / nimadan keyin? (ixtiyoriy)
+        <input class="inp" value={f.cue || ''} placeholder="Masalan: Nonushtadan keyin" onInput={(e) => set('cue', e.currentTarget.value)} />
+        <div class="chips wrap" style="margin-top:6px">
+          {CUES.map((c) => <button class={'chip3' + (f.cue === c ? ' on' : '')} style="--c:var(--ac)" onClick={() => set('cue', f.cue === c ? '' : c)}>{c}</button>)}
+        </div>
+        <span class="xs muted">Odatni kundalik harakatga bog‘lash uni eslab qolishni osonlashtiradi.</span>
+      </div>
       <label class="fl">Mezon (ixtiyoriy) — qachon galochka qo‘yiladi
         <input class="inp" value={f.criteria} placeholder="Masalan: kamida 888 marta" onInput={(e) => set('criteria', e.currentTarget.value)} />
         <span class="xs muted">Son yozilmaydi: bajarildi — galochka, bo‘sh qolsa — bajarilmadi.</span>

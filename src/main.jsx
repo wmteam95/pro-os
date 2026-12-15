@@ -14,6 +14,7 @@ import Reja from './Reja.jsx';
 import Odatlar from './Odatlar.jsx';
 import Kitoblar from './Kitoblar.jsx';
 import { autoBackup } from './backup.js';
+import { Fokus, FokusRun } from './Fokus.jsx';
 import Review from './Review.jsx';
 import WeekReport from './WeekReport.jsx';
 import Settings from './Settings.jsx';
@@ -57,7 +58,7 @@ function App() {
   }, [s.settings.theme, s.settings.textSize]);
 
   const props = { go, back, home, id: cur.id };
-  const screens = { today: Today, reja: Reja, odatlar: Odatlar, kitoblar: Kitoblar, tasks: Tasks, review: Review, week: WeekReport, plans: Plans, settings: Settings, money: Money, habit: HabitDetail, edit: HabitForm, book: BookDetail, bookdone: BookFinish };
+  const screens = { fokus: Fokus, fokusrun: FokusRun, today: Today, reja: Reja, odatlar: Odatlar, kitoblar: Kitoblar, tasks: Tasks, review: Review, week: WeekReport, plans: Plans, settings: Settings, money: Money, habit: HabitDetail, edit: HabitForm, book: BookDetail, bookdone: BookFinish };
   const Screen = screens[cur.name] || Today;
   const tabbed = TABS.some((t) => t[0] === cur.name);
 

@@ -1,0 +1,85 @@
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
+
+// Internetdan kitob qidirish: avval Google Books, natija kam bo'lsa Open Library
+const LANG = { en: 'inglizcha', ru: 'ruscha', uz: 'o‘zbekcha', tr: 'turkcha', de: 'nemischa', fr: 'fransuzcha', ar: 'arabcha' };
+
+async function getJSON(url) {
+  if (Capacitor.isNativePlatform()) {
+    const r = await CapacitorHttp.get({ url, responseType: 'json', connectTimeout: 10000, readTimeout: 10000 });
+    if (r.status !== 200) throw new Error('http ' + r.status);
+    return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+  }
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+
+async function google(q) {
+  const d = await getJSON(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=12&printType=books`);
+  return (d.items || []).map((it) => {
+    const v = it.volumeInfo || {};
+    const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail || '';
+    return {
+      title: [v.title, v.subtitle].filter(Boolean).join(': '), author: (v.authors || []).join(', '),
+      year: (v.publishedDate || '').slice(0, 4), pages: v.pageCount || 0, lang: LANG[v.language] || v.language || '',
+      cover: img.replace('http://', 'https://').replace('&edge=curl', ''), src: 'Google Books',
+    };
+  });
+}
+
+async function openLib(q) {
+  const d = await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=10&fields=title,author_name,first_publish_year,number_of_pages_median,cover_i,language`);
+  return (d.docs || []).map((x) => ({
+    title: x.title || '', author: (x.author_name || []).slice(0, 2).join(', '), year: x.first_publish_year ? String(x.first_publish_year) : '',
+    pages: x.number_of_pages_median || 0, lang: '', cover: x.cover_i ? `https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg` : '', src: 'Open Library',
+  }));
+}
+
+export async function searchBooks(q) {
+  let res = [];
+  let err = null;
+  try { res = await google(q); } catch (e) { err = e; }
+  if (res.length < 4) { try { res = res.concat(await openLib(q)); } catch (e) { err = err || e; } }
+  if (!res.length && err) throw err;
+  // takrorlarni olib tashlash
+  const seen = new Set();
+  return res.filter((r) => { const k = (r.title + '|' + r.author).toLowerCase(); if (seen.has(k) || !r.title) return false; seen.add(k); return true; }).slice(0, 15);
+}
+
+// Rasmni kichraytirib, JPEG dataURL qilib saqlash (internetsiz ham ko'rinishi uchun)
+function shrink(src, maxW = 240) {
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, maxW / img.width);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = fail;
+    img.src = src;
+  });
+}
+
+export async function downloadCover(url) {
+  if (!url) return '';
+  try {
+    if (Capacitor.isNativePlatform()) {
+      const r = await CapacitorHttp.get({ url, responseType: 'blob' });
+      if (r.status !== 200 || !r.data) return '';
+      const ct = (r.headers && (r.headers['Content-Type'] || r.headers['content-type'])) || 'image/jpeg';
+      return await shrink(`data:${ct};base64,${r.data}`);
+    }
+    return await shrink(url);
+  } catch (e) { return ''; }
+}
+
+export function fileToCover(file) {
+  return new Promise((ok) => {
+    const fr = new FileReader();
+    fr.onload = () => shrink(fr.result).then(ok).catch(() => ok(''));
+    fr.onerror = () => ok('');
+    fr.readAsDataURL(file);
+  });
+}
