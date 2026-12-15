@@ -82,7 +82,7 @@ function AddSheet({ onClose }) {
     if (!q.trim()) return;
     setSt({ busy: true, res: null, err: '' });
     try { const res = await searchBooks(q.trim()); setSt({ busy: false, res, err: '' }); }
-    catch (e) { setSt({ busy: false, res: null, err: 'Qidirib bo‘lmadi. Internetni tekshiring.' }); }
+    catch (e) { setSt({ busy: false, res: null, err: 'Qidirib bo‘lmadi. Internetni tekshiring.', code: String(e && e.message || e).slice(0, 80) }); }
   };
   const choose = async (r, i) => {
     setPicking(i);
@@ -101,7 +101,7 @@ function AddSheet({ onClose }) {
         <button class="mini acc" style="height:48px;padding:0 16px" onClick={find}>Qidirish</button>
       </div>
       {st.busy && <div class="muted sm" style="padding:8px 0">Qidirilmoqda…</div>}
-      {st.err && <div class="sm" style="color:#F28B8B">{st.err}</div>}
+      {st.err && <div class="sm" style="color:#F28B8B">{st.err}{st.code && <div style="opacity:.6;font-size:11px;margin-top:2px">{st.code}</div>}</div>}
       {st.res && <div class="xs muted">{st.res.length ? `${st.res.length} ta natija · Google Books va Open Library` : 'Hech narsa topilmadi'}</div>}
       {st.res && st.res.map((r, i) => (
         <button class="bres" onClick={() => choose(r, i)} disabled={picking >= 0}>

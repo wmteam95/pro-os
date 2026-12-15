@@ -3,15 +3,28 @@ import { Capacitor, CapacitorHttp } from '@capacitor/core';
 // Internetdan kitob qidirish: avval Google Books, natija kam bo'lsa Open Library
 const LANG = { en: 'inglizcha', ru: 'ruscha', uz: 'o‘zbekcha', tr: 'turkcha', de: 'nemischa', fr: 'fransuzcha', ar: 'arabcha' };
 
+async function viaFetch(url) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+async function viaNative(url) {
+  const r = await CapacitorHttp.get({ url, connectTimeout: 12000, readTimeout: 12000 });
+  if (r.status !== 200) throw new Error('http ' + r.status);
+  return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+}
+
+// Avval oddiy fetch (yangilanish tekshiruvi ham shu yo'l bilan ishlaydi), bo'lmasa native so'rov
 async function getJSON(url) {
-  if (Capacitor.isNativePlatform()) {
-    const r = await CapacitorHttp.get({ url, responseType: 'json', connectTimeout: 10000, readTimeout: 10000 });
-    if (r.status !== 200) throw new Error('http ' + r.status);
-    return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+  try { return await viaFetch(url); } catch (e1) {
+    if (!Capacitor.isNativePlatform()) throw e1;
+    try { return await viaNative(url); } catch (e2) { throw new Error((e1.message || e1) + ' / ' + (e2.message || e2)); }
   }
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('http ' + r.status);
-  return r.json();
 }
 
 async function google(q) {
@@ -65,6 +78,14 @@ function shrink(src, maxW = 240) {
 export async function downloadCover(url) {
   if (!url) return '';
   try {
+    try {
+      const r0 = await fetch(url);
+      if (r0.ok) {
+        const b = await r0.blob();
+        const du = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(b); });
+        return await shrink(du);
+      }
+    } catch (e) { /* native yo'l bilan urinib ko'ramiz */ }
     if (Capacitor.isNativePlatform()) {
       const r = await CapacitorHttp.get({ url, responseType: 'blob' });
       if (r.status !== 200 || !r.data) return '';
