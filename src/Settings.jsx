@@ -13,7 +13,7 @@ export const THEMES = [
   { id: 'amoled', name: 'AMOLED qora', bg: '#000000', card: '#0E0E10', tx: '#ECECEE', ac: '#F5B642' },
   { id: 'night', name: 'Tungi ko‘k', bg: '#0E1420', card: '#172033', tx: '#E6ECF5', ac: '#7FB2F0' },
 ];
-const VERSION = '1.7.3';
+const VERSION = '1.7.4';
 const APPS_URL = 'https://wmteam95.github.io/apps.json';
 
 const set = (k, v) => update((st) => { st.settings[k] = v; });
