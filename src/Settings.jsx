@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { CapacitorHttp } from '@capacitor/core';
 import { useStore, update, getState, replaceState, migrate, dkey, today, fmtK } from './store.js';
 import { Header, toast, Icon, Seg } from './ui.jsx';
 import { ensurePermission } from './notify.js';
@@ -13,8 +14,25 @@ export const THEMES = [
   { id: 'amoled', name: 'AMOLED qora', bg: '#000000', card: '#0E0E10', tx: '#ECECEE', ac: '#F5B642' },
   { id: 'night', name: 'Tungi ko‘k', bg: '#0E1420', card: '#172033', tx: '#E6ECF5', ac: '#7FB2F0' },
 ];
-const VERSION = '1.7.5';
-const APPS_URL = 'https://wmteam95.github.io/apps.json';
+const VERSION = '1.7.6';
+// Loyihalar ro'yxati saytdan olinadi: umaxmudov.uz/loyihalar (categoryId 2 — Android ilovalar)
+const LOYIHALAR_URL = 'https://umaxmudov.uz/loyihalar';
+const PORTFOLIO_API = 'https://umaxmudov.uz/api/portfolio';
+const APP_LOOK = { 'pro-os': ['PO', '#F5B642'], 'kurs-oquvchilar': ['KS', '#0891B2'], 'solar-installer-releases': ['SI', '#CA8A04'] };
+
+async function fetchApps() {
+  const r = await CapacitorHttp.get({ url: PORTFOLIO_API, connectTimeout: 15000, readTimeout: 15000 });
+  if (r.status !== 200) throw new Error('HTTP ' + r.status);
+  const body = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+  const list = body.data.filter((p) => p.categoryId === 2 && p.isVisible !== false && /^https:/.test(p.links?.[0] || '')).map((p) => {
+    const url = p.links[0].replace(/\/+$/, '');
+    const id = url.split('/').pop();
+    const [abbr, color] = APP_LOOK[id] || [p.title.slice(0, 2).toUpperCase(), '#F5B642'];
+    return { id, name: p.title, abbr, color, url, tagline: ((p.description || '').match(/^.*?[.!?](?=\s|$)/s) || [p.description || ''])[0].replace(/\.$/, '') };
+  });
+  if (!list.length) throw new Error('bo‘sh');
+  return list;
+}
 
 const set = (k, v) => update((st) => { st.settings[k] = v; });
 const open = (url) => { window.location.href = url; };
@@ -163,13 +181,13 @@ function Updates() {
 function Apps({ s }) {
   const [st, setSt] = useState({ list: s.settings.appsCache || null, err: false });
   useEffect(() => {
-    fetch(APPS_URL, { cache: 'no-store' }).then((r) => r.json()).then((all) => {
-      const list = all.filter((a) => a.platform === 'Android');
+    fetchApps().then((list) => {
       update((x) => { x.settings.appsCache = list; });
       setSt({ list, err: false });
     }).catch(() => setSt((p) => ({ ...p, err: true })));
   }, []);
-  if (!st.list) return <div class="empty">{st.err ? 'Ro‘yxatni yuklab bo‘lmadi. Internetni tekshiring.' : 'Yuklanmoqda…'}</div>;
+  const all = <button class="btn2" onClick={() => open(LOYIHALAR_URL)}>Barcha loyihalar</button>;
+  if (!st.list) return <><div class="empty">{st.err ? 'Ro‘yxatni yuklab bo‘lmadi. Internetni tekshiring.' : 'Yuklanmoqda…'}</div>{all}</>;
   return (<>
     {st.list.map((a) => {
       const self = a.id === 'pro-os';
@@ -178,12 +196,12 @@ function Apps({ s }) {
           <span class="appico" style={{ background: a.color || '#F5B642' }}>{a.abbr || a.name.slice(0, 2)}</span>
           <span class="grow col left" style="gap:2px"><b>{a.name}</b><span class="sm muted" style="line-height:1.35">{a.tagline || a.desc}</span></span>
           {self ? <span class="xs" style="color:#7ED6A0;font-weight:600">O‘rnatilgan</span>
-            : <button class="mini acc" style="height:36px;padding:0 12px" onClick={() => open(a.url + (a.url.includes('/releases') ? '' : '/releases/latest'))}>Yuklab olish</button>}
+            : <button class="mini acc" style="height:36px;padding:0 12px" onClick={() => open(a.url + (/github\.com/.test(a.url) ? '/releases/latest' : ''))}>Yuklab olish</button>}
         </div>
       );
     })}
     {st.err && <p class="hint">Internet yo‘q — oxirgi saqlangan ro‘yxat ko‘rsatildi.</p>}
-    <button class="btn2" onClick={() => open('https://wmteam95.github.io')}>Barcha loyihalar</button>
+    {all}
   </>);
 }
 
